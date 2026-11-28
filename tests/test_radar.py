@@ -263,3 +263,22 @@ def test_empates_nos_rankings_seguem_ordem_alfabetica(tmp_path):
     assert [r["empresa"] for r in ind.ranking_empresas(con)] == ["Alfa", "Mega", "Zeta"]
     assert [r["problema"] for r in ind.top_problemas(con)] == ["Boleto", "Cartão", "Taxa"]
     assert [r["empresa"] for r in ind.comparativo_segmento(con, "Bancos")] == ["Alfa", "Mega", "Zeta"]
+
+
+def test_ollama_formato_errado_tenta_de_novo_e_aprova():
+    from reclamacoes_radar.insights import summarize_ollama
+
+    bom = {"achados": ["Cobrança indevida: 110"], "recomendacoes": []}
+    dados = {"top_problemas": [{"reclamacoes": 110}]}
+    logs = []
+    post, calls = _fake_ollama([1], {}, bom)
+    resumo = summarize_ollama(dados, post=post, log=logs.append)
+    assert resumo.achados == bom["achados"] and len(calls) == 3
+    assert logs[-1] == "resumo aprovado na tentativa 3 de 3" and "fora do formato" in logs[0]
+
+
+def test_ollama_formato_errado_em_todas_as_tentativas_levanta_erro():
+    from reclamacoes_radar.insights import summarize_ollama
+
+    with pytest.raises(ValueError):
+        summarize_ollama({"a": 1}, post=_fake_ollama([1], [1], [1])[0], log=lambda _: None)

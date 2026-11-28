@@ -77,7 +77,15 @@ def summarize_ollama(indicadores: dict, model: str = OLLAMA_MODEL, url: str = OL
             "options": {"temperature": 0.2 * tentativa, "seed": 7},
         })
         text = response["message"]["content"]
-        summary = ExecutiveSummary.model_validate(json.loads(text))
+        try:  # JSON quebrado ou no formato errado ({}, [1]): ValueError/ValidationError; tenta de novo
+            summary = ExecutiveSummary.model_validate(json.loads(text))
+        except ValueError as e:
+            if tentativa == tentativas - 1:
+                raise
+            log(f"resposta fora do formato na tentativa {tentativa + 1} de {tentativas}: {type(e).__name__}")
+            messages += [{"role": "assistant", "content": text},
+                         {"role": "user", "content": "Responda só com o JSON no formato pedido."}]
+            continue
         invented = check_numbers(summary, dados)
         erradas = check_comparisons(summary, indicadores)
         if not invented and not erradas:
