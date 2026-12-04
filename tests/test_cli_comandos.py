@@ -45,6 +45,13 @@ def test_base_que_nao_e_duckdb_devolve_2_sem_traceback(tmp_path, capsys):
     assert capsys.readouterr().err.count("não serve") == 3
 
 
+def test_relatorio_de_segmento_sem_reclamacoes_nao_mostra_none(db, capsys):
+    assert cli.main(["relatorio", "--db", str(db), "--segmento", "Segmento que não existe"]) == 0
+    saida = capsys.readouterr().out
+    assert "None" not in saida
+    assert "**Taxa de resposta:** sem dados" in saida and "**Tempo médio de resposta:** sem dados" in saida
+
+
 def test_relatorio_imprime_texto(db, capsys):
     assert cli.main(["relatorio", "--db", str(db)]) == 0
     assert capsys.readouterr().out.strip()
