@@ -55,6 +55,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "dashboard" and args.saida.is_dir():
         print(f"--saida aponta para uma pasta ({args.saida}); informe um arquivo .html.", file=sys.stderr)
         return 2
+    if args.cmd == "dashboard" and any(a.is_file() for a in args.saida.parents):
+        print(f"--saida passa por um arquivo ({args.saida}); informe um caminho dentro de uma pasta.",
+              file=sys.stderr)
+        return 2
     if args.cmd == "carregar":
         if args.db.is_dir() or any(a.is_file() for a in args.db.parents):
             print(f"--db precisa ser um arquivo dentro de uma pasta, não {args.db}.", file=sys.stderr)
@@ -68,7 +72,13 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         print(f"{total} reclamações na base {args.db}")
         return 0
-    con = connect(args.db)
+    try:
+        con = connect(args.db)
+        con.execute("SELECT 1 FROM reclamacoes LIMIT 1")
+    except duckdb.Error as erro:  # arquivo que não é DuckDB, ou banco sem a tabela
+        print(f"A base {args.db} não serve: {str(erro).splitlines()[0]}. Rode `reclamacoes-radar carregar`.",
+              file=sys.stderr)
+        return 2
     if args.cmd == "dashboard":
         kwargs = {"fonte": args.fonte} if args.fonte else {}
         if args.resumo:

@@ -30,6 +30,21 @@ def test_carregar_cria_a_pasta_do_banco_e_recusa_pasta_ou_arquivo_no_caminho(tmp
     assert capsys.readouterr().err.count("precisa ser um arquivo dentro de uma pasta") == 2
 
 
+def test_dashboard_com_saida_dentro_de_arquivo_devolve_2(db, tmp_path, capsys):
+    arq = tmp_path / "arq.txt"
+    arq.write_text("x")
+    assert cli.main(["dashboard", "--db", str(db), "--saida", str(arq / "d.html")]) == 2
+    assert "passa por um arquivo" in capsys.readouterr().err
+
+
+def test_base_que_nao_e_duckdb_devolve_2_sem_traceback(tmp_path, capsys):
+    ruim = tmp_path / "vazio.duckdb"
+    ruim.write_text("isto não é um banco")
+    for cmd in ("relatorio", "resumo", "dashboard"):
+        assert cli.main([cmd, "--db", str(ruim)]) == 2
+    assert capsys.readouterr().err.count("não serve") == 3
+
+
 def test_relatorio_imprime_texto(db, capsys):
     assert cli.main(["relatorio", "--db", str(db)]) == 0
     assert capsys.readouterr().out.strip()
