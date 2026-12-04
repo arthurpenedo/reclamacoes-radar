@@ -20,6 +20,16 @@ class _Resumo:
         return {"titulo": "resumo falso"}
 
 
+def test_carregar_cria_a_pasta_do_banco_e_recusa_pasta_ou_arquivo_no_caminho(tmp_path, capsys):
+    assert cli.main(["carregar", str(AMOSTRA), "--db", str(tmp_path / "dados" / "r.duckdb")]) == 0
+    assert (tmp_path / "dados" / "r.duckdb").is_file()
+    arq = tmp_path / "arq.txt"
+    arq.write_text("x")
+    for ruim in (tmp_path / "dados", arq / "r.duckdb"):
+        assert cli.main(["carregar", str(AMOSTRA), "--db", str(ruim)]) == 2
+    assert capsys.readouterr().err.count("precisa ser um arquivo dentro de uma pasta") == 2
+
+
 def test_relatorio_imprime_texto(db, capsys):
     assert cli.main(["relatorio", "--db", str(db)]) == 0
     assert capsys.readouterr().out.strip()

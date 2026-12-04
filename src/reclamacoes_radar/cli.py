@@ -56,6 +56,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"--saida aponta para uma pasta ({args.saida}); informe um arquivo .html.", file=sys.stderr)
         return 2
     if args.cmd == "carregar":
+        if args.db.is_dir() or any(a.is_file() for a in args.db.parents):
+            print(f"--db precisa ser um arquivo dentro de uma pasta, não {args.db}.", file=sys.stderr)
+            return 2
+        args.db.parent.mkdir(parents=True, exist_ok=True)  # `--db dados/radar.duckdb` sem a pasta
         try:
             con = connect(args.db)
             total = load_csv(con, args.csv, encoding=args.encoding)
