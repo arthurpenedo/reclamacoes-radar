@@ -118,6 +118,19 @@ def test_ollama_retries_when_numbers_are_invented():
     assert "177" in calls[1]["messages"][-1]["content"]  # a rejeição volta para o modelo como feedback
 
 
+@pytest.mark.parametrize("resposta, trecho", [
+    ({"error": "model 'x' not found"}, "model 'x' not found"),
+    ({"message": "texto"}, "fora do formato"),
+    ([1], "fora do formato"),
+])
+def test_ollama_sem_mensagem_de_chat_da_erro_claro(resposta, trecho):
+    from reclamacoes_radar.insights import summarize_ollama
+
+    with pytest.raises(RuntimeError, match="Ollama não devolveu") as erro:
+        summarize_ollama({"a": 1}, post=lambda url, payload: resposta)
+    assert trecho in str(erro.value)
+
+
 def test_ollama_gives_up_after_attempts_and_keeps_last_summary():
     from reclamacoes_radar.insights import summarize_ollama
 

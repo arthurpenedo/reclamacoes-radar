@@ -76,7 +76,11 @@ def summarize_ollama(indicadores: dict, model: str = OLLAMA_MODEL, url: str = OL
             "format": ExecutiveSummary.model_json_schema(),
             "options": {"temperature": 0.2 * tentativa, "seed": 7},
         })
-        text = response["message"]["content"]
+        try:
+            text = response["message"]["content"]
+        except (KeyError, TypeError) as e:  # ex.: {"error": "model 'x' not found"} quando o modelo não foi baixado
+            detalhe = response.get("error") if isinstance(response, dict) else None
+            raise RuntimeError(f"O Ollama não devolveu uma mensagem de chat ({detalhe or 'resposta fora do formato'}).") from e
         try:  # JSON quebrado ou no formato errado ({}, [1]): ValueError/ValidationError; tenta de novo
             summary = ExecutiveSummary.model_validate(json.loads(text))
         except ValueError as e:
