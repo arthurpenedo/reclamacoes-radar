@@ -1,0 +1,26 @@
+import duckdb
+import pytest
+
+from reclamacoes_radar import indicators as ind
+
+
+@pytest.fixture
+def con():
+    c = duckdb.connect()
+    c.execute(
+        "CREATE TABLE reclamacoes (nome_fantasia VARCHAR, respondida BOOLEAN, situacao VARCHAR, "
+        "nota_do_consumidor DOUBLE, tempo_resposta DOUBLE, problema VARCHAR, segmento_de_mercado VARCHAR)"
+    )
+    return c
+
+
+@pytest.mark.parametrize("limite", [-1, "x", None, 2.7, True])
+def test_limite_invalido_vira_erro_claro(con, limite):
+    for funcao in (ind.ranking_empresas, ind.top_problemas):
+        with pytest.raises(ValueError, match="limite precisa ser um inteiro"):
+            funcao(con, None, limite)
+
+
+def test_limite_gigante_nao_estoura(con):
+    assert ind.top_problemas(con, None, 10**400) == []
+    assert ind.ranking_empresas(con, None, 0) == []

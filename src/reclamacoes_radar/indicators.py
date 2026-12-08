@@ -13,6 +13,13 @@ RESOLVIDA = "Finalizada avaliada - Resolvida"
 MIN_RECLAMACOES = 5  # empresas com menos reclamações não entram nos rankings
 
 
+def _limite(valor) -> int:
+    """Valida o `limite` dos rankings: inteiro (não bool) maior ou igual a zero."""
+    if isinstance(valor, bool) or not isinstance(valor, int) or valor < 0:
+        raise ValueError(f"limite precisa ser um inteiro maior ou igual a 0, não {valor!r}")
+    return min(valor, 2**31 - 1)
+
+
 def _where(segmento: str | None) -> tuple[str, list]:
     return ("WHERE segmento_de_mercado = ?", [segmento]) if segmento else ("", [])
 
@@ -33,7 +40,7 @@ def ranking_empresas(con: duckdb.DuckDBPyConnection, segmento: str | None = None
         GROUP BY nome_fantasia
         HAVING count(*) >= {MIN_RECLAMACOES}
         ORDER BY reclamacoes DESC, empresa  -- empate: ordem alfabética, para o ranking não mudar entre execuções
-        LIMIT {int(limite)}
+        LIMIT {_limite(limite)}
     """
     return _rows(con.execute(sql, params))
 
@@ -44,7 +51,7 @@ def top_problemas(con: duckdb.DuckDBPyConnection, segmento: str | None = None, l
         SELECT problema, count(*) AS reclamacoes,
                round(100.0 * count(*) / sum(count(*)) OVER (), 1) AS percentual
         FROM reclamacoes {where}
-        GROUP BY problema ORDER BY reclamacoes DESC, problema LIMIT {int(limite)}
+        GROUP BY problema ORDER BY reclamacoes DESC, problema LIMIT {_limite(limite)}
     """
     return _rows(con.execute(sql, params))
 
