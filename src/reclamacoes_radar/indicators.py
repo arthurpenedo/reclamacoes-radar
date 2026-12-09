@@ -21,6 +21,9 @@ def _limite(valor) -> int:
 
 
 def _where(segmento: str | None) -> tuple[str, list]:
+    if segmento is not None and not isinstance(segmento, str):  # antes: filtro silencioso que devolvia lista vazia
+        msg = f"segmento precisa ser str ou None, não {type(segmento).__name__}"
+        raise TypeError(msg)
     return ("WHERE segmento_de_mercado = ?", [segmento]) if segmento else ("", [])
 
 

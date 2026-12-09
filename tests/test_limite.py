@@ -24,3 +24,10 @@ def test_limite_invalido_vira_erro_claro(con, limite):
 def test_limite_gigante_nao_estoura(con):
     assert ind.top_problemas(con, None, 10**400) == []
     assert ind.ranking_empresas(con, None, 0) == []
+
+
+@pytest.mark.parametrize("segmento", [5, ["varejo"], b"varejo", 1.5])
+def test_segmento_de_tipo_errado_levanta_typeerror_em_vez_de_lista_vazia(con, segmento):
+    for funcao in (ind.ranking_empresas, ind.top_problemas, ind.visao_geral):
+        with pytest.raises(TypeError, match="segmento precisa ser str ou None"):
+            funcao(con, segmento)
