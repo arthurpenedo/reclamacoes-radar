@@ -88,6 +88,9 @@ def comparativo_segmento(con: duckdb.DuckDBPyConnection, segmento: str) -> list[
     A "média do segmento" é calculada sobre todas as reclamações do segmento, inclusive de empresas
     abaixo do mínimo — é o patamar que o consumidor encontra no mercado.
     """
+    if not isinstance(segmento, str):
+        msg = f"segmento precisa ser str, não {type(segmento).__name__}"
+        raise TypeError(msg)
     sql = f"""
         WITH base AS (
             SELECT nome_fantasia,

@@ -31,3 +31,9 @@ def test_segmento_de_tipo_errado_levanta_typeerror_em_vez_de_lista_vazia(con, se
     for funcao in (ind.ranking_empresas, ind.top_problemas, ind.visao_geral):
         with pytest.raises(TypeError, match="segmento precisa ser str ou None"):
             funcao(con, segmento)
+
+
+@pytest.mark.parametrize("segmento", [None, 5, ["varejo"]])
+def test_comparativo_segmento_exige_str(con, segmento):
+    with pytest.raises(TypeError, match="segmento precisa ser str"):
+        ind.comparativo_segmento(con, segmento)
