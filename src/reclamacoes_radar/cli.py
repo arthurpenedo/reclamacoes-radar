@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
         try:
             con = connect(args.db)
             total = load_csv(con, args.csv, encoding=args.encoding)
-        except (ValueError, duckdb.Error) as erro:
+        except (ValueError, OSError, duckdb.Error) as erro:
             print(f"Não consegui carregar {args.csv}: {str(erro).splitlines()[0]}", file=sys.stderr)
             return 2
         print(f"{total} reclamações na base {args.db}")

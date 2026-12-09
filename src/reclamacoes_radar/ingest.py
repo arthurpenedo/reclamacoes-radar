@@ -30,6 +30,8 @@ def connect(db_path: str | Path = ":memory:") -> duckdb.DuckDBPyConnection:
 
 def load_csv(con: duckdb.DuckDBPyConnection, csv_path: str | Path, encoding: str = "utf-8") -> int:
     """Carrega (ou acrescenta) um CSV na tabela `reclamacoes`. Retorna o total de linhas da tabela."""
+    if not any(c in str(csv_path) for c in "*?[") and not Path(csv_path).is_file():
+        raise FileNotFoundError(f"arquivo CSV não encontrado: {csv_path}")
     raw = con.read_csv(str(csv_path), delimiter=";", header=True, encoding=encoding, all_varchar=True)
     mapping = {col: snake(col) for col in raw.columns}
     missing = REQUIRED_COLUMNS - set(mapping.values())
