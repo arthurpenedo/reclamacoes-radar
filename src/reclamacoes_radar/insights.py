@@ -108,6 +108,8 @@ def summarize_ollama(indicadores: dict, model: str = OLLAMA_MODEL, url: str = OL
 
 
 def summarize(indicadores: dict, client=None) -> ExecutiveSummary:
+    if not isinstance(indicadores, dict):  # falha antes de criar o cliente e gastar uma chamada
+        raise TypeError(f"indicadores precisa ser um dict, não {type(indicadores).__name__}")
     if client is None:
         import anthropic  # import preguiçoso: o resumo com Ollama não precisa do SDK
 
