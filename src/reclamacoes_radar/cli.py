@@ -13,6 +13,7 @@ from pathlib import Path
 
 import duckdb
 
+from . import __version__
 from . import indicators as ind
 from .dashboard import render_dashboard
 from .ingest import connect, load_csv
@@ -23,6 +24,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(prog="reclamacoes-radar")
+    parser.add_argument("--version", action="version", version=f"reclamacoes-radar {__version__}")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_load = sub.add_parser("carregar", help="carrega um CSV do consumidor.gov.br")
